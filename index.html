@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Chitir Chicken Ouaga 2000</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #ff6b35, #f7931e);
+        min-height: 100vh;
+        padding: 10px;
+    }
+    
+    .dashboard {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        overflow: hidden;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .header {
+        background: linear-gradient(45deg, #ff6b35, #f7931e);
+        color: white;
+        padding: 25px;
+        text-align: center;
+        position: relative;
+    }
+    
+    .header h1 {
+        font-size: 32px;
+        margin-bottom: 10px;
+        text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+        font-weight: bold;
+    }
+    
+    .header .subtitle {
+        font-size: 20px;
+        margin-bottom: 15px;
+        font-weight: 500;
+    }
+    
+    .header .date-info {
+        font-size: 16px;
+        background: rgba(255,255,255,0.25);
+        padding: 10px 20px;
+        border-radius: 25px;
+        display: inline-block;
+        backdrop-filter: blur(10px);
+    }
+    
+    .live-indicator {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        background: #28a745;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        animation: pulse 2s infinite;
+        font-weight: bold;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.8; transform: scale(1.05); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .table-container {
+        padding: 25px;
+        overflow-x: auto;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    th {
+        background: linear-gradient(45deg, #2c3e50, #34495e);
+        color: white;
+        padding: 15px 10px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 13px;
+        border-right: 1px solid #34495e;
+    }
+    
+    th:last-child {
+        border-right: none;
+    }
+    
+    td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+        vertical-align: middle;
+        border-right: 1px solid #f0f0f0;
+    }
+    
+    td:last-child {
+        border-right: none;
+    }
+    
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    
+    tr:hover {
+        background-color: #fff8e1;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 12px;
+        color: white;
+        display: inline-block;
+        min-width: 100px;
+        text-align: center;
+    }
+    
+    .status.en-attente {
+        background: linear-gradient(45deg, #ffc107, #ffb300);
+        color: #000;
+        box-shadow: 0 2px 8px rgba(255,193,7,0.4);
+    }
+    
+    .status.confirmee {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        box-shadow: 0 2px 8px rgba(40,167,69,0.4);
+    }
+    
+    .status.livree {
+        background: linear-gradient(45deg, #17a2b8, #6f42c1);
+        box-shadow: 0 2px 8px rgba(23,162,184,0.4);
+    }
+    
+    .status.probleme {
+        background: linear-gradient(45deg, #dc3545, #c82333);
+        box-shadow: 0 2px 8px rgba(220,53,69,0.4);
+    }
+    
+    .payment {
+        font-weight: bold;
+    }
+    
+    .orange-money {
+        color: #ff6600;
+        font-weight: bold;
+    }
+    
+    .moov-money {
+        color: #0066cc;
+        font-weight: bold;
+    }
+    
+    .cash {
+        color: #28a745;
+        font-weight: bold;
+    }
+    
+    .delivery-fee {
+        font-weight: bold;
+    }
+    
+    .delivery-free {
+        color: #28a745;
+        font-weight: bold;
+    }
+    
+    .delivery-paid {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    
+    .total-amount {
+        color: #ff6b35;
+        font-weight: bold;
+        font-size: 15px;
+    }
+    
+    .summary {
+        background: linear-gradient(45deg, #2c3e50, #34495e);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+    }
+    
+    .summary-stats {
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .stat-item {
+        background: rgba(255,255,255,0.1);
+        padding: 10px 15px;
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }
+    
+    .footer {
+        background: #1a252f;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 14px;
+    }
+    
+    .footer .contact-info {
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    
+    .refresh-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: linear-gradient(45deg, #ff6b35, #f7931e);
+        color: white;
+        border: none;
+        padding: 18px;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(255,107,53,0.4);
+        font-size: 18px;
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .refresh-btn:hover {
+        transform: scale(1.15) rotate(180deg);
+        box-shadow: 0 12px 35px rgba(255,107,53,0.6);
+    }
+    
+    .mode-icon {
+        font-size: 16px;
+        margin-right: 5px;
+    }
+    
+    .action-select {
+        background: #f8f9fa;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .action-select:hover {
+        border-color: #ff6b35;
+        background: #fff;
+    }
+    
+    .new-order {
+        animation: newOrderFlash 4s ease-in-out;
+    }
+    
+    @keyframes newOrderFlash {
+        0%, 100% { background-color: #f9f9f9; }
+        25% { background-color: #d4edda; }
+        50% { background-color: #c3e6cb; }
+        75% { background-color: #d4edda; }
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard {
+            margin: 5px;
+            border-radius: 10px;
+        }
+        
+        .header {
+            padding: 20px 15px;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+        }
+        
+        .table-container {
+            padding: 15px;
+        }
+        
+        table {
+            font-size: 11px;
+        }
+        
+        th, td {
+            padding: 8px 5px;
+        }
+        
+        .summary-stats {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .refresh-btn {
+            bottom: 20px;
+            right: 20px;
+            padding: 15px;
+            font-size: 16px;
+        }
+    }
+</style>
+
+
+</head>
+<body>
+    <div class="dashboard">
+        <div class="header">
+            <div class="live-indicator">🔴 TEMPS RÉEL</div>
+            <h1>🍗 CHITIR CHICKEN OUAGA 2000</h1>
+            <div class="subtitle">Tableau de Gestion des Commandes</div>
+            <div class="date-info">
+                📅 Date: <span id="current-date"></span> | 📍 Ouaga 2000 & Kamsonghin, Burkina Faso
+            </div>
+        </div>
+
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>📱 N° CLIENT</th>
+                    <th>🍽 COMMANDE</th>
+                    <th>🚚 MODE</th>
+                    <th>📍 LOCALISATION</th>
+                    <th>💳 PAIEMENT</th>
+                    <th>🚛 FRAIS LIVRAISON</th>
+                    <th>💰 MONTANT COMMANDE</th>
+                    <th>💸 TOTAL À PAYER</th>
+                    <th>📊 STATUT</th>
+                    <th>⏰ HEURE</th>
+                    <th>🎯 ACTION</th>
+                </tr>
+            </thead>
+            <tbody id="orders-table">
+                <tr>
+                    <td><strong>70 22 55 44</strong></td>
+                    <td><strong>Chitir Burger Classique</strong><br>+ Frites<br>+ Coca Cola</td>
+                    <td><span class="mode-icon">📦</span><strong>Livraison</strong></td>
+                    <td><strong>Zone du Bois</strong></td>
+                    <td class="payment orange-money">🟠 <strong>Orange Money</strong></td>
+                    <td class="delivery-fee delivery-paid"><strong>1 200 FCFA</strong></td>
+                    <td><strong>5 500 FCFA</strong></td>
+                    <td class="total-amount"><strong>6 700 FCFA</strong></td>
+                    <td><span class="status en-attente">⏳ En attente</span></td>
+                    <td><strong>14:23</strong></td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(this, 0)">
+                            <option value="en-attente" selected>En attente</option>
+                            <option value="confirmee">Confirmée</option>
+                            <option value="livree">Livrée</option>
+                            <option value="probleme">Problème</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>76 88 99 22</strong></td>
+                    <td><strong>Family Bucket 8 pièces</strong><br>+ 3 Boissons</td>
+                    <td><span class="mode-icon">🏪</span><strong>Sur place</strong></td>
+                    <td><strong>Restaurant</strong></td>
+                    <td class="payment cash">💵 <strong>Paiement sur place</strong></td>
+                    <td class="delivery-fee delivery-free"><strong>GRATUIT</strong></td>
+                    <td><strong>15 000 FCFA</strong></td>
+                    <td class="total-amount"><strong>15 000 FCFA</strong></td>
+                    <td><span class="status confirmee">✅ Confirmée</span></td>
+                    <td><strong>14:15</strong></td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(this, 1)">
+                            <option value="en-attente">En attente</option>
+                            <option value="confirmee" selected>Confirmée</option>
+                            <option value="livree">Terminée</option>
+                            <option value="probleme">Problème</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>72 33 45 67</strong></td>
+                    <td><strong>Chitir Tacos XL</strong><br>+ Frites<br>+ Jus d'Orange</td>
+                    <td><span class="mode-icon">📦</span><strong>Livraison</strong></td>
+                    <td><strong>Cissin</strong></td>
+                    <td class="payment orange-money">🟠 <strong>Orange Money</strong></td>
+                    <td class="delivery-fee delivery-paid"><strong>800 FCFA</strong></td>
+                    <td><strong>6 500 FCFA</strong></td>
+                    <td class="total-amount"><strong>7 300 FCFA</strong></td>
+                    <td><span class="status livree">🎉 Livrée</span></td>
+                    <td><strong>13:45</strong></td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(this, 2)">
+                            <option value="en-attente">En attente</option>
+                            <option value="confirmee">Confirmée</option>
+                            <option value="livree" selected>Livrée</option>
+                            <option value="probleme">Problème</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>70 99 88 77</strong></td>
+                    <td><strong>2x Chitir Burger</strong><br>+ 2x Frites<br>+ 2x Coca Cola</td>
+                    <td><span class="mode-icon">📦</span><strong>Livraison</strong></td>
+                    <td><strong>Ouaga 2000</strong></td>
+                    <td class="payment moov-money">🔵 <strong>Moov Money</strong></td>
+                    <td class="delivery-fee delivery-paid"><strong>500 FCFA</strong></td>
+                    <td><strong>9 000 FCFA</strong></td>
+                    <td class="total-amount"><strong>9 500 FCFA</strong></td>
+                    <td><span class="status en-attente">⏳ En attente</span></td>
+                    <td><strong>14:32</strong></td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(this, 3)">
+                            <option value="en-attente" selected>En attente</option>
+                            <option value="confirmee">Confirmée</option>
+                            <option value="livree">Livrée</option>
+                            <option value="probleme">Problème</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>76 11 22 33</strong></td>
+                    <td><strong>Chitir Wings 6 pièces</strong><br>+ Salade<br>+ Fanta</td>
+                    <td><span class="mode-icon">🏪</span><strong>Sur place</strong></td>
+                    <td><strong>Restaurant</strong></td>
+                    <td class="payment cash">💵 <strong>Paiement sur place</strong></td>
+                    <td class="delivery-fee delivery-free"><strong>GRATUIT</strong></td>
+                    <td><strong>4 500 FCFA</strong></td>
+                    <td class="total-amount"><strong>4 500 FCFA</strong></td>
+                    <td><span class="status confirmee">✅ Confirmée</span></td>
+                    <td><strong>14:18</strong></td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(this, 4)">
+                            <option value="en-attente">En attente</option>
+                            <option value="confirmee" selected>Confirmée</option>
+                            <option value="livree">Terminée</option>
+                            <option value="probleme">Problème</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>72 55 67 89</strong></td>
+                    <td><strong>Family Bucket 12 pièces</strong><br>+ 4x Boissons<br>+ Frites XL</td>
+                    <td><span class="mode-icon">📦</span><strong>Livraison</strong></td>
+                    <td><strong>Kamsonghin</strong></td>
+                    <td class="payment orange-money">🟠 <strong>Orange Money</strong></td>
+                    <td class="delivery-fee delivery-paid"><strong>800 FCFA</strong></td>
+                    <td><strong>18 500 FCFA</strong></td>
+                    <td class="total-amount"><strong>19 300 FCFA</strong></td>
+                    <td><span class="status en-attente">⏳ En attente</span></td>
+                    <td><strong>14:28</strong></td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(this, 5)">
+                            <option value="en-attente" selected>En attente</option>
+                            <option value="confirmee">Confirmée</option>
+                            <option value="livree">Livrée</option>
+                            <option value="probleme">Problème</option>
+                        </select>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="summary">
+        <div class="summary-stats">
+            <div class="stat-item">
+                📊 <span id="total-orders">6</span> commandes
+            </div>
+            <div class="stat-item">
+                💰 Total commandes: <span id="orders-amount">59 000 FCFA</span>
+            </div>
+            <div class="stat-item">
+                🚛 Total frais livraison: <span id="delivery-amount">4 100 FCFA</span>
+            </div>
+            <div class="stat-item">
+                💸 TOTAL GÉNÉRAL: <span id="total-amount">63 100 FCFA</span>
+            </div>
+            <div class="stat-item">
+                ⏳ En attente: <span id="pending-count">3</span>
+            </div>
+            <div class="stat-item">
+                ✅ Confirmées: <span id="confirmed-count">2</span>
+            </div>
+            <div class="stat-item">
+                🎉 Livrées: <span id="delivered-count">1</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        🏪 <strong>Chitir Chicken Ouaga 2000</strong> - Service de qualité depuis 2020
+        <div class="contact-info">
+            📞 Contacts: +226 77 77 77 90 / 56 60 87 87<br>
+            📍 Adresses: Ouaga 2000 & Kamsonghin | 📧 Email: contact@chitirchicken.bf
+        </div>
+    </div>
+</div>
+
+<button class="refresh-btn" onclick="refreshDashboard()" title="Actualiser les données">
+    🔄
+</button>
+
+<script>
+    // Données des commandes
+    let orders = [
+        {
+            phone: "70 22 55 44",
+            order: "<strong>Chitir Burger Classique</strong><br>+ Frites<br>+ Coca Cola",
+            mode: "Livraison",
+            location: "Zone du Bois",
+            payment: "Orange Money",
+            paymentType: "orange-money",
+            deliveryFee: 1200,
+            amount: 5500,
+            status: "en-attente",
+            time: "14:23"
+        },
+        {
+            phone: "76 88 99 22",
+            order: "<strong>Family Bucket 8 pièces</strong><br>+ 3 Boissons",
+            mode: "Sur place",
+            location: "Restaurant",
+            payment: "Paiement sur place",
+            paymentType: "cash",
+            deliveryFee: 0,
+            amount: 15000,
+            status: "confirmee",
+            time: "14:15"
+        },
+        {
+            phone: "72 33 45 67",
+            order: "<strong>Chitir Tacos XL</strong><br>+ Frites<br>+ Jus d'Orange",
+            mode: "Livraison",
+            location: "Cissin",
+            payment: "Orange Money",
+            paymentType: "orange-money",
+            deliveryFee: 800,
+            amount: 6500,
+            status: "livree",
+            time: "13:45"
+        },
+        {
+            phone: "70 99 88 77",
+            order: "<strong>2x Chitir Burger</strong><br>+ 2x Frites<br>+ 2x Coca Cola",
+            mode: "Livraison",
+            location: "Ouaga 2000",
+            payment: "Moov Money",
+            paymentType: "moov-money",
+            deliveryFee: 500,
+            amount: 9000,
+            status: "en-attente",
+            time: "14:32"
+        },
+        {
+            phone: "76 11 22 33",
+            order: "<strong>Chitir Wings 6 pièces</strong><br>+ Salade<br>+ Fanta",
+            mode: "Sur place",
+            location: "Restaurant",
+            payment: "Paiement sur place",
+            paymentType: "cash",
+            deliveryFee: 0,
+            amount: 4500,
+            status: "confirmee",
+            time: "14:18"
+        },
+        {
+            phone: "72 55 67 89",
+            order: "<strong>Family Bucket 12 pièces</strong><br>+ 4x Boissons<br>+ Frites XL",
+            mode: "Livraison",
+            location: "Kamsonghin",
+            payment: "Orange Money",
+            paymentType: "orange-money",
+            deliveryFee: 800,
+            amount: 18500,
+            status: "en-attente",
+            time: "14:28"
+        }
+    ];
+
+    // Nouvelles commandes pour simulation
+    const newOrdersPool = [
+        {
+            phone: "70 11 22 33",
+            order: "<strong>Chitir Burger Deluxe</strong><br>+ Frites XL<br>+ Coca Cola",
+            mode: "Livraison",
+            location: "Tampouy",
+            payment: "Orange Money",
+            paymentType: "orange-money",
+            deliveryFee: 1500,
+            amount: 7500,
+            status: "en-attente"
+        },
+        {
+            phone: "75 44 55 66",
+            order: "<strong>Chitir Wings 12 pièces</strong><br>+ 2x Fanta",
+            mode: "Sur place",
+            location: "Restaurant",
+            payment: "Paiement sur place",
+            paymentType: "cash",
+            deliveryFee: 0,
+            amount: 8500,
+            status: "en-attente"
+        },
+        {
+            phone: "72 99 88 77",
+            order: "<strong>Menu Complet</strong><br>+ Boisson<br>+ Dessert",
+            mode: "Livraison",
+            location: "Wemtenga",
+            payment: "Moov Money",
+            paymentType: "moov-money",
+            deliveryFee: 1200,
+            amount: 6800,
+            status: "en-attente"
+        }
+    ];
+
+    // Mise à jour de la date
+    function updateDate() {
+        const now = new Date();
+        const options = { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        };
+        document.getElementById('current-date').textContent = 
+            now.toLocaleDateString('fr-FR', options);
+    }
+
+    // Mise à jour du statut
+    function updateStatus(selectElement, orderIndex) {
+        const newStatus = selectElement.value;
+        orders[orderIndex].status = newStatus;
+        
+        const statusCell = selectElement.parentElement.parentElement.querySelector('.status');
+        statusCell.className = `status ${newStatus}`;
+        
+        switch(newStatus) {
+            case 'en-attente':
+                statusCell.innerHTML = '⏳ En attente';
+                break;
+            case 'confirmee':
+                statusCell.innerHTML = '✅ Confirmée';
+                break;
+            case 'livree':
+                if (orders[orderIndex].mode === 'Sur place') {
+                    statusCell.innerHTML = '✅ Terminée';
+                } else {
+                    statusCell.innerHTML = '🎉 Livrée';
+                }
+                break;
+            case 'probleme':
+                statusCell.innerHTML = '❌ Problème';
+                break;
+        }
+        
+        updateSummary();
+        
+        // Animation de confirmation
+        const row = selectElement.parentElement.parentElement;
+        row.style.background = 'linear-gradient(45deg, #d4edda, #c3e6cb)';
+        row.style.transform = 'scale(1.02)';
+        setTimeout(() => {
+            row.style.background = '';
+            row.style.transform = '';
+        }, 1500);
+        
+        console.log(`✅ Statut mis à jour: Commande ${orders[orderIndex].phone} → ${newStatus}`);
+    }
+
+    // Mise à jour du résumé
+    function updateSummary() {
+        const totalOrders = orders.length;
+        const totalOrdersAmount = orders.reduce((sum, order) => sum + order.amount, 0);
+        const totalDeliveryFees = orders.reduce((sum, order) => sum + order.deliveryFee, 0);
+        const grandTotal = totalOrdersAmount + totalDeliveryFees;
+        const pendingCount = orders.filter(o => o.status === 'en-attente').length;
+        const confirmedCount = orders.filter(o => o.status === 'confirmee').length;
+        const deliveredCount = orders.filter(o => o.status === 'livree').length;
+        
+        document.getElementById('total-orders').textContent = totalOrders;
+        document.getElementById('orders-amount').textContent = totalOrdersAmount.toLocaleString('fr-FR') + ' FCFA';
+        document.getElementById('delivery-amount').textContent = totalDeliveryFees.toLocaleString('fr-FR') + ' FCFA';
+        document.getElementById('total-amount').textContent = grandTotal.toLocaleString('fr-FR') + ' FCFA';
+        document.getElementById('pending-count').textContent = pendingCount;
+        document.getElementById('confirmed-count').textContent = confirmedCount;
+        document.getElementById('delivered-count').textContent = deliveredCount;
+    }
+
+    // Actualiser le dashboard
+    function refreshDashboard() {
+        const btn = document.querySelector('.refresh-btn');
+        btn.style.transform = 'scale(1.2) rotate(360deg)';
+        
+        setTimeout(() => {
+            btn.style.transform = '';
+        }, 600);
+        
+        // Simuler l'ajout d'une nouvelle commande (30% de chance)
+        if (Math.random() > 0.7 && newOrdersPool.length > 0) {
+            const randomIndex = Math.floor(Math.random() * newOrdersPool.length);
+            const newOrder = {...newOrdersPool[randomIndex]};
+            newOrder.time = new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+            
+            orders.unshift(newOrder);
+            renderTable();
+            
+            console.log('🔔 NOUVELLE COMMANDE REÇUE !');
+            
+            if (orders.length > 20) {
+                orders.pop();
+            }
+        }
+        
+        updateSummary();
+    }
+
+    // Rendu de la table
+    function renderTable() {
+        const tbody = document.getElementById('orders-table');
+        tbody.innerHTML = '';
+        
+        orders.forEach((order, index) => {
+            const row = document.createElement('tr');
+            if (index === 0 && orders.length > 6) {
+                row.className = 'new-order';
+            }
+            
+            const modeIcon = order.mode === 'Livraison' ? '📦' : '🏪';
+            const
